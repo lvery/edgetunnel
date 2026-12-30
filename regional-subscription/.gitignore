@@ -1,0 +1,5 @@
+.deps/
+private/
+__pycache__/
+server-build/node_modules/
+server-build/dist/

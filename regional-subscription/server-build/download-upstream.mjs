@@ -1,0 +1,11 @@
+import { writeFile, mkdir } from "node:fs/promises";
+import { createHash } from "node:crypto";
+const url = "https://raw.githubusercontent.com/lvery/edgetunnel/fc736822f42c8fe3ce400ae6c638471fdcf459c6/_worker.js";
+const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(20000) });
+if (!response.ok) throw new Error("Download failed: " + response.status);
+const bytes = Buffer.from(await response.arrayBuffer());
+const blob = createHash("sha1").update("blob " + bytes.length + "\0").update(bytes).digest("hex");
+if (blob !== "ee03ce6d38fe12537efc8c5a6f5213a2fa7a6ba6") throw new Error("Repository content differs from the inspected revision");
+await mkdir(new URL("../private/", import.meta.url), { recursive: true });
+await writeFile(new URL("../private/upstream-worker.js",import.meta.url),bytes);
+console.log(JSON.stringify({downloaded:true,bytes:bytes.length,repositoryBlobVerified:true}));

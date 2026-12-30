@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "nodeCount": 40,
+  "checks": [
+    "fullWorkerSyntax",
+    "sameAsDesktop",
+    "idempotent",
+    "TLSAndECHPreserved",
+    "validGroupReferences",
+    "AIStaysJapan",
+    "videoDefaultsHongKong",
+    "dynamicRefresh",
+    "unrelatedNodesPreserved",
+    "malformedYAMLRejected",
+    "duplicateKeysRejected",
+    "YAMLAliasesSupported",
+    "onlyClashOutputChanged",
+    "authenticatedHTTPRoute",
+    "UUIDPreserved",
+    "unauthenticatedGenerationBlocked",
+    "adminRequiresLogin",
+    "passwordLoginWorks",
+    "threeHourHeader",
+    "rollbackSwitch",
+    "generationFailureReturns502"
+  ],
+  "limitations": [
+    "Mocked HTTP dependencies; live Cloudflare deployment and Android import require separate verification"
+  ],
+  "workerSHA256": "1728cfe963f02a39fbd39a049db12ecec3d2438c190854af82d02a76410e7550"
+}
