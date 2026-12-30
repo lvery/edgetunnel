@@ -19,6 +19,10 @@
 
 后台沿用项目原有密码登录，订阅沿用原有令牌校验。FlClash 的订阅请求无需交互式网页登录。
 
+首次部署并使用全新 KV 时，先在 `/admin` 完成以下配置再导入分流订阅：协议选择 VLESS，传输选择 WebSocket，入口端口指定为 443，在反代设置中将 PROXYIP 设为 `ProxyIP.JP.CMLiussss.net` 并保存。优选来源可以继续使用项目的动态来源。本补丁识别带日本或香港 PROXYIP 路径的 WS/TLS443 节点；其他节点保留原样，完全没有匹配节点时会返回 502。已有项目沿用原 KV 和这些设置即可。
+
+如果你正在新建另一个 Pages 项目，新项目会有自己的域名；部署新仓库不会自动替换旧项目的 `pages.dev` 地址。请从新项目后台复制订阅链接。
+
 官方参考：
 - https://developers.cloudflare.com/pages/functions/advanced-mode/
 - https://developers.cloudflare.com/pages/configuration/git-integration/
