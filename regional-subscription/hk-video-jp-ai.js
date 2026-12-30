@@ -8,15 +8,16 @@ const main = (config) => {
   const HK_AUTO = "🇭🇰 自动";
   const managedGroups = [AI, VIDEO, JP_AUTO, HK_AUTO];
   const regions = [
-    { code: "JP", label: "🇯🇵 AI", host: "ProxyIP.JP.CMLiussss.net" },
-    { code: "HK", label: "🇭🇰 视频", host: "ProxyIP.HK.CMLiussss.net" },
-  ];
+    { code: "JP", label: "🇯🇵 AI" },
+    { code: "HK", label: "🇭🇰 视频" },
+  ].map(region => ({ ...region, host: 'ProxyIP.' + region.code + '.CMLiussss.net' }));
   const generated = [];
   const untouched = [];
   const names = { JP: [], HK: [] };
   const replacements = {};
   const identities = {};
   const usedNames = {};
+  const tlsPorts = [443, 2053, 2083, 2087, 2096, 8443];
 
   const regionalPath = (original, host) => {
     const pieces = String(original || "/").split("?");
@@ -27,8 +28,8 @@ const main = (config) => {
 
   for (const proxy of config.proxies || []) {
     const opts = proxy["ws-opts"];
-    const ownPath = opts && /proxyip[=/](?:ProxyIP\.)?(?:JP|HK)\.CMLiussss\.net/i.test(String(opts.path || ""));
-    if (proxy.type !== "vless" || proxy.network !== "ws" || Number(proxy.port) !== 443 || !ownPath) {
+    const ownPath = opts && /(?:^|[/?&])proxyip[=/](?:ProxyIP\.)?(?:(?:JP|HK)\.)?CMLiussss\.net(?=[:/?&#]|$)/i.test(String(opts.path || ""));
+    if (proxy.type !== "vless" || proxy.network !== "ws" || proxy.tls !== true || tlsPorts.indexOf(Number(proxy.port)) < 0 || !ownPath) {
       untouched.push(proxy);
       continue;
     }
@@ -52,7 +53,7 @@ const main = (config) => {
     }
   }
   if (!names.JP.length || !names.HK.length) {
-    throw new Error("No matching edgetunnel WS/TLS443 nodes; keep the existing profile and check its transport/path.");
+    throw new Error("No matching edgetunnel WS/TLS nodes with a supported Cloudflare TLS port and ProxyIP pool; keep the existing profile and check its transport/path.");
   }
 
   const groups = (config["proxy-groups"] || []).filter((group) => managedGroups.indexOf(group.name) < 0).map((group) => {

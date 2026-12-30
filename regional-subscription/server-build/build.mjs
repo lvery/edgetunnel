@@ -27,7 +27,7 @@ const patch = [
   "\n\t\t\t\t\t\t\tif (env.REGIONAL_SUBSCRIPTION !== 'off') {",
   "\n\t\t\t\t\t\t\t\ttry {",
   "\n\t\t\t\t\t\t\t\t\t订阅内容 = skyRegionalRouting.transformClash(订阅内容);",
-  "\n\t\t\t\t\t\t\t\t\tresponseHeaders['X-Regional-Subscription'] = 'hk-video-jp-ai-v1';",
+  "\n\t\t\t\t\t\t\t\t\tresponseHeaders['X-Regional-Subscription'] = 'hk-video-jp-ai-v3-domains';",
   "\n\t\t\t\t\t\t\t\t\tresponseHeaders['Profile-Update-Interval'] = '3';",
   "\n\t\t\t\t\t\t\t\t} catch (error) {",
   "\n\t\t\t\t\t\t\t\t\treturn new Response('Regional subscription could not be generated. Keep the previous profile and retry.', { status: 502, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });",

@@ -22,10 +22,14 @@
     "passwordLoginWorks",
     "threeHourHeader",
     "rollbackSwitch",
-    "generationFailureReturns502"
+    "generationFailureReturns502",
+    "genericProxyIPPool",
+    "allCloudflareTLSPortsPreserved",
+    "genericPoolIdempotent",
+    "unrelatedPoolUnchanged"
   ],
   "limitations": [
     "Mocked HTTP dependencies; live Cloudflare deployment and Android import require separate verification"
   ],
-  "workerSHA256": "1728cfe963f02a39fbd39a049db12ecec3d2438c190854af82d02a76410e7550"
+  "workerSHA256": "18b919038fcf2ca431218e84cbffbebc0cf599acd8f95ec1be80e9c1ff9a8894"
 }

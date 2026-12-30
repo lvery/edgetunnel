@@ -42,6 +42,24 @@ assert.equal(parse(transformClash(stringify(rotated))).proxies.filter(p=>p.serve
 const mixed = makeSubscription();
 mixed.proxies.push({name:"Other",type:"http",server:"other.example",port:8080});
 assert.deepEqual(parse(transformClash(stringify(mixed))).proxies.find(p=>p.name==="Other"), mixed.proxies.at(-1));
+// The live subscription uses the generic pool and several Cloudflare TLS ports.
+const generic = makeSubscription(35);
+for (const [index,node] of generic.proxies.entries()) {
+  node.port = index < 25 ? 443 : index < 33 ? 8443 : 2053;
+  node["ws-opts"].path = "/proxyip=ProxyIP.CMLiussss.net?ed=2560";
+}
+const genericOutput = parse(transformClash(stringify(generic)));
+assert.equal(genericOutput.proxies.length, 70);
+for (const region of ["🇯🇵","🇭🇰"]) {
+  const nodes = genericOutput.proxies.filter(p=>p.name.startsWith(region));
+  assert.equal(nodes.length,35);
+  assert.deepEqual(nodes.map(p=>p.port), generic.proxies.map(p=>p.port));
+}
+assert.deepEqual(parse(transformClash(stringify(genericOutput))), genericOutput);
+const unrelated = makeSubscription(2);
+unrelated.proxies[1]["ws-opts"].path = "/proxyip=ProxyIP.CMLiussss.net.unrelated.example";
+const unrelatedOutput = parse(transformClash(stringify(unrelated)));
+assert.deepEqual(unrelatedOutput.proxies.find(p=>p.name===unrelated.proxies[1].name), unrelated.proxies[1]);
 
 const upstream = await readFile(new URL("../private/upstream-worker.js",import.meta.url),"utf8");
 const worker = await readFile(new URL("dist/_worker.js",import.meta.url),"utf8");
@@ -68,7 +86,7 @@ const context=vm.createContext({
     diagnostic={error:String(error.message)};
     try { const value=parse(text); diagnostic.nodes=value?.proxies?.slice(0,2).map(p=>({name:p.name,type:p.type,network:p.network,path:p["ws-opts"]?.path})); diagnostic.keys=Object.keys(value||{}); } catch(parseError) { diagnostic.parseError=parseError.message; }
   },
-  Request,Response,Headers,URL,URLSearchParams,TextEncoder,TextDecoder,Buffer,performance,
+  Request,Response,Headers,URL,URLSearchParams,TextEncoder,TextDecoder,Buffer,performance,AbortSignal,structuredClone,
   atob,btoa,crypto:{
     getRandomValues:(value)=>webcrypto.getRandomValues(value),
     subtle:{digest:async(name,data)=>{
@@ -112,7 +130,7 @@ const ctx={waitUntil(p){waiters.push(Promise.resolve(p).catch(()=>{}));}};
 const response=await module.namespace.default.fetch(makeRequest(),env,ctx);
 if(response.status!==200) console.log(JSON.stringify({diagnostic}));
 assert.equal(response.status,200);
-assert.equal(response.headers.get("X-Regional-Subscription"),"hk-video-jp-ai-v1");
+assert.equal(response.headers.get("X-Regional-Subscription"),"hk-video-jp-ai-v3-domains");
 assert.equal(response.headers.get("Profile-Update-Interval"),"3");
 const generated=parse(await response.text());
 assert.equal(generated.proxies.length,40);
@@ -151,5 +169,6 @@ assert(!(await bad.text()).includes(config.UUID));
 await Promise.all(waiters);
 const report={passed:true,nodeCount:generated.proxies.length,checks:["fullWorkerSyntax","sameAsDesktop","idempotent","TLSAndECHPreserved","validGroupReferences","AIStaysJapan","videoDefaultsHongKong","dynamicRefresh","unrelatedNodesPreserved","malformedYAMLRejected","duplicateKeysRejected","YAMLAliasesSupported","onlyClashOutputChanged","authenticatedHTTPRoute","UUIDPreserved","unauthenticatedGenerationBlocked","adminRequiresLogin","passwordLoginWorks","threeHourHeader","rollbackSwitch","generationFailureReturns502"],limitations:["Mocked HTTP dependencies; live Cloudflare deployment and Android import require separate verification"]};
 report.workerSHA256=createHash("sha256").update(worker).digest("hex");
+report.checks.push("genericProxyIPPool","allCloudflareTLSPortsPreserved","genericPoolIdempotent","unrelatedPoolUnchanged");
 await writeFile(new URL("dist/verification.json",import.meta.url),JSON.stringify(report,null,2));
 console.log(JSON.stringify(report));
